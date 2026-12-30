@@ -64,3 +64,7 @@ Local Cosmos DB and Entra configuration are still required for authenticated per
 - Run integration tests in a private staging environment before any public demo.
 
 Do not deploy this scaffold to a public endpoint until the authentication and deployment gates above are completed.
+
+## Continuous integration
+
+The repository quality workflow runs the browser tests, installs this API package's dependencies, runs the API unit tests, and checks the backend JavaScript syntax on development-branch pushes. These checks do not contact Azure services.
