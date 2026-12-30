@@ -30,6 +30,7 @@ main{padding:42px 0 80px}.intro{display:flex;justify-content:space-between;align
 <header><div class="shell top"><a class="brand" href="../index.html"><img src="../chokwadi-ai-logo-lockup.png" alt="Chokwadi AI"><small>VERIFY workspace</small></a><a class="back" href="../index.html">← Chokwadi AI home</a></div></header>
 <main class="shell">
 <section class="intro"><div><div class="eyebrow">Evidence review workspace · v0.1</div><h1>Examine the claim.<br><span style="color:var(--teal)">Make the evidence visible.</span></h1><p>Record a claim, organise the evidence you provide and prepare a transparent review for human judgement.</p></div><span class="status">Early prototype · Human-led</span></section>
+<div class="notice" role="note" style="margin-bottom:18px">Draft recovery is stored only in this browser on this device. Do not enter confidential or sensitive personal information. On a shared device, use “Start a new review” when finished.</div>
 <div class="layout">
 <aside class="side" aria-label="Workflow"><div class="step active"><span class="num">1</span> Define claim</div><div class="step"><span class="num">2</span> Add evidence</div><div class="step"><span class="num">3</span> Review gaps</div><div class="step"><span class="num">4</span> Export report</div><div class="side-note">This prototype organises user-supplied information. It does not independently authenticate sources or decide whether a claim is true.</div></aside>
 <div class="workspace">
@@ -70,7 +71,24 @@ main{padding:42px 0 80px}.intro{display:flex;justify-content:space-between;align
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const STORAGE_KEY="chokwadi-verify-draft-v0.1";
+const DRAFT_FIELDS=["claim","context","claimant","question","reviewOutcome","reviewNotes"];
 let sources=[];
+function saveDraft(){
+ try{
+  const draft={fields:Object.fromEntries(DRAFT_FIELDS.map(id=>[id,$(id).value])),sources,checks:[...document.querySelectorAll(".reviewCheck")].map(c=>c.checked),savedAt:new Date().toISOString()};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(draft));
+ }catch(error){console.warn("Draft could not be saved in this browser.",error)}
+}
+function restoreDraft(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+  const draft=JSON.parse(raw);if(!draft||typeof draft!=="object")return;
+  DRAFT_FIELDS.forEach(id=>{if(typeof draft.fields?.[id]==="string")$(id).value=draft.fields[id]});
+  if(Array.isArray(draft.sources))sources=draft.sources.filter(s=>s&&typeof s.title==="string"&&typeof s.position==="string");
+  if(Array.isArray(draft.checks))document.querySelectorAll(".reviewCheck").forEach((c,i)=>c.checked===Boolean(draft.checks[i]));
+ }catch(error){console.warn("Saved draft could not be restored.",error)}
+}
 const safe=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderSources(){
  $("sourceCount").textContent=sources.length+" source"+(sources.length===1?"":"s");
@@ -87,6 +105,7 @@ function getReport(){
 }
 function updateSummary(){
  const r=getReport(),done=r.review.checklist.filter(c=>c.completed).length;
+ saveDraft();
  $("summary").innerHTML='<strong>Review record preview</strong><p><b>Claim:</b> '+(r.claim.text?safe(r.claim.text):'<span class="muted">No claim entered yet.</span>')+'</p><p><b>Evidence items:</b> '+sources.length+' · <b>Checklist:</b> '+done+'/6 completed</p><p><b>Human review status:</b> '+safe(r.review.humanReviewStatus)+'</p><p><b>Key limitation:</b> User-supplied evidence has not been independently verified by this prototype.</p>';
 }
 $("addSource").addEventListener("click",()=>{
@@ -105,8 +124,8 @@ $("exportJson").addEventListener("click",()=>{
  a.href=url;a.download="chokwadi-verify-evidence-review.json";a.click();URL.revokeObjectURL(url);
 });
 $("printReport").addEventListener("click",()=>{if(!$("claim").value.trim()){alert("Please enter the claim before printing the report.");return}window.print()});
-$("resetAll").addEventListener("click",()=>{if(!confirm("Clear this review and start a new one? This cannot be undone."))return;sources=[];document.querySelectorAll("input,textarea").forEach(el=>{if(el.type!=="checkbox")el.value=""});document.querySelectorAll(".reviewCheck").forEach(el=>el.checked=false);$("sourcePosition").value="Supports";$("sourceQuality").value="Not assessed";$("reviewOutcome").selectedIndex=0;renderSources();updateSummary()});
-renderSources();updateSummary();
+$("resetAll").addEventListener("click",()=>{if(!confirm("Clear this review and start a new one? This cannot be undone."))return;sources=[];localStorage.removeItem(STORAGE_KEY);document.querySelectorAll("input,textarea").forEach(el=>{if(el.type!=="checkbox")el.value=""});document.querySelectorAll(".reviewCheck").forEach(el=>el.checked=false);$("sourcePosition").value="Supports";$("sourceQuality").value="Not assessed";$("reviewOutcome").selectedIndex=0;renderSources();updateSummary()});
+restoreDraft();renderSources();updateSummary();
 </script>
 </body>
 </html>
