@@ -38,7 +38,7 @@ Audit events are append-only at the application level in this scaffold. This is 
 
 Set `FOUNDRY_ENDPOINT` and `FOUNDRY_DEPLOYMENT` to the actual Foundry resource endpoint and deployed model name. Grant the Function App managed identity the Foundry User role at the narrowest applicable scope. The adapter requests an Entra token for `https://ai.azure.com/.default`.
 
-The analysis adapter only reviews supplied claim and excerpt text. It does not retrieve sources or independently authenticate them. All outputs are labelled as AI suggestions requiring human review. No numeric confidence score or truth verdict is generated.
+The analysis adapter only reviews supplied claim and excerpt text. It does not retrieve sources or independently authenticate them. Model citations are accepted only when their quoted excerpt is an exact substring of the matching user-supplied excerpt. All outputs are labelled as AI suggestions requiring human review. No numeric confidence score or truth verdict is generated.
 
 ## Local setup
 
