@@ -68,7 +68,7 @@ app.http("createClaim", {
   methods: ["POST"],
   authLevel: "anonymous",
   handler: async request => withUser(request, async user => {
-    const input = validateClaimInput(await readJson(request));
+    let input;\n    try { input = validateClaimInput(await readJson(request)); }\n    catch (error) { error.status = 400; throw error; }
     const { claims, audit } = await getContainers();
     const now = new Date().toISOString();
     const record = {
