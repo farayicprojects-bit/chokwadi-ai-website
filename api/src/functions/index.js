@@ -68,7 +68,9 @@ app.http("createClaim", {
   methods: ["POST"],
   authLevel: "anonymous",
   handler: async request => withUser(request, async user => {
-    let input;\n    try { input = validateClaimInput(await readJson(request)); }\n    catch (error) { error.status = 400; throw error; }
+    let input;
+    try { input = validateClaimInput(await readJson(request)); }
+    catch (error) { error.status = 400; throw error; }
     const { claims, audit } = await getContainers();
     const now = new Date().toISOString();
     const record = {
@@ -129,7 +131,8 @@ app.http("analyseClaim", {
       analysis: {
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
-        modelDeployment: process.env.FOUNDRY_DEPLOYMENT,\n        promptVersion: "verify-evidence-review-v1",
+        modelDeployment: process.env.FOUNDRY_DEPLOYMENT,
+        promptVersion: "verify-evidence-review-v1",
         status: "AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
         result: analysis
       },
