@@ -129,7 +129,7 @@ app.http("analyseClaim", {
       analysis: {
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
-        modelDeployment: process.env.FOUNDRY_DEPLOYMENT,
+        modelDeployment: process.env.FOUNDRY_DEPLOYMENT,\n        promptVersion: "verify-evidence-review-v1",
         status: "AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
         result: analysis
       },
