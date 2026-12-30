@@ -55,7 +55,7 @@ test("rejects analysis that cites an unknown evidence ID", () => {
     overallSummary: "Example",
     limitations: []
   };
-  assert.throws(() => validateAnalysisShape(result, new Set(["known-id"])), /outside this review/);
+  assert.throws(() => validateAnalysisShape(result, [{ id: "known-id", excerpt: "A supplied passage." }]), /outside this review/);
 });
 
 test("does not introduce a numeric confidence or truth verdict field", () => {
@@ -68,8 +68,48 @@ test("does not introduce a numeric confidence or truth verdict field", () => {
     overallSummary: "Insufficient information for a conclusion.",
     limitations: ["Source not independently authenticated."]
   };
-  const validated = validateAnalysisShape(result, new Set());
+  const validated = validateAnalysisShape(result, []);
   assert.equal(validated.status, "AI_SUGGESTION_REQUIRES_HUMAN_REVIEW");
   assert.equal("confidence" in validated, false);
   assert.equal("truthVerdict" in validated, false);
+});
+
+test("rejects AI citations that are not exact excerpts from the supplied source", () => {
+  const result = {
+    claimDecomposition: [],
+    evidenceAssessments: [{
+      evidenceId: "source-1",
+      relationship: "supports",
+      explanation: "The source appears relevant.",
+      citedExcerpt: "A model-invented quotation."
+    }],
+    contradictions: [],
+    missingEvidence: [],
+    uncertainty: [],
+    overallSummary: "Example",
+    limitations: []
+  };
+  assert.throws(
+    () => validateAnalysisShape(result, [{ id: "source-1", excerpt: "The actual supplied source passage." }]),
+    /exact excerpt/
+  );
+});
+
+test("accepts only a verbatim excerpt from the matching evidence item", () => {
+  const result = {
+    claimDecomposition: [],
+    evidenceAssessments: [{
+      evidenceId: "source-1",
+      relationship: "supports",
+      explanation: "This supplied passage is relevant.",
+      citedExcerpt: "actual supplied source"
+    }],
+    contradictions: [],
+    missingEvidence: [],
+    uncertainty: [],
+    overallSummary: "Example",
+    limitations: []
+  };
+  const validated = validateAnalysisShape(result, [{ id: "source-1", excerpt: "The actual supplied source passage." }]);
+  assert.equal(validated.evidenceAssessments[0].citedExcerpt, "actual supplied source");
 });
