@@ -86,7 +86,7 @@ function restoreDraft(){
   const draft=JSON.parse(raw);if(!draft||typeof draft!=="object")return;
   DRAFT_FIELDS.forEach(id=>{if(typeof draft.fields?.[id]==="string")$(id).value=draft.fields[id]});
   if(Array.isArray(draft.sources))sources=draft.sources.filter(s=>s&&typeof s.title==="string"&&typeof s.position==="string");
-  if(Array.isArray(draft.checks))document.querySelectorAll(".reviewCheck").forEach((c,i)=>c.checked===Boolean(draft.checks[i]));
+  if(Array.isArray(draft.checks))document.querySelectorAll(".reviewCheck").forEach((c,i)=>c.checked=Boolean(draft.checks[i]));
  }catch(error){console.warn("Saved draft could not be restored.",error)}
 }
 const safe=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
