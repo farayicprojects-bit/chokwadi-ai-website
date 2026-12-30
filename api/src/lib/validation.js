@@ -101,16 +101,24 @@ export function validateAnalysisShape(result, evidenceRecords) {\n  const eviden
     if (!Array.isArray(result[key])) throw new Error(`Analysis response is missing ${key}.`);
   }
   const evidenceAssessments = result.evidenceAssessments.map(item => {
-    if (!allowedEvidenceIds.has(item?.evidenceId)) {
+    const source = evidenceById.get(item?.evidenceId);
+    if (!source) {
       throw new Error("Analysis referenced an evidence item outside this review.");
     }
     const relationship = ["supports", "conflicts", "context", "unclear"].includes(item.relationship)
       ? item.relationship : "unclear";
+    const citedExcerpt = text(item.citedExcerpt, 1200, "Cited excerpt");
+    if (source.excerpt && (!citedExcerpt || !source.excerpt.includes(citedExcerpt))) {
+      throw new Error("Analysis citation must be an exact excerpt from the supplied evidence.");
+    }
+    if (!source.excerpt && citedExcerpt) {
+      throw new Error("Analysis cannot cite text when no excerpt was supplied.");
+    }
     return {
       evidenceId: item.evidenceId,
       relationship,
       explanation: text(item.explanation, 1200, "Analysis explanation"),
-      citedExcerpt: text(item.citedExcerpt, 1200, "Cited excerpt")
+      citedExcerpt
     };
   });
   return {
