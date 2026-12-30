@@ -81,6 +81,5 @@ export async function analyseWithFoundry(claimRecord) {
     error.status = 502;
     throw error;
   }
-  const ids = new Set(claimRecord.evidence.map(item => item.id));
-  return validateAnalysisShape(parsed, ids);
+  return validateAnalysisShape(parsed, claimRecord.evidence);
 }
