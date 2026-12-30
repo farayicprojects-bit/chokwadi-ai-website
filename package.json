@@ -1,0 +1,12 @@
+{
+  "name": "chokwadi-ai-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chokwadi AI website and Chokwadi VERIFY prototype checks",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
