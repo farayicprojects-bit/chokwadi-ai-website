@@ -1,0 +1,32 @@
+name: Chokwadi VERIFY quality checks
+
+on:
+  push:
+    branches:
+      - feature/chokwadi-verify-v0.1
+  pull_request:
+    branches:
+      - main
+      - feature/chokwadi-verify-v0.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run browser workflow tests
+        run: npm test
