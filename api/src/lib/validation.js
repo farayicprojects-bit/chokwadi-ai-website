@@ -92,7 +92,7 @@ export function validateClaimInput(input) {
   };
 }
 
-export function validateAnalysisShape(result, allowedEvidenceIds) {
+export function validateAnalysisShape(result, evidenceRecords) {\n  const evidenceById = new Map(evidenceRecords.map(item => [item.id, item]));
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new Error("The analysis service returned an invalid structured response.");
   }
