@@ -36,3 +36,9 @@ Playwright starts a local static server and runs browser workflow tests against 
 5. Investor demonstration: a clearly labelled staging environment, scripted scenarios, architecture and limitations documentation, and a reproducible demonstration.
 
 Stages 3–4 require a separately deployed backend, secure secret management, data protection design, source-provider terms review, and evaluation against representative test cases. No API keys or credentials belong in browser code or this repository.
+
+## Azure backend scaffold
+
+An initial, separate Azure Functions API scaffold is in `api/`. It includes Microsoft Entra bearer-token validation, Cosmos DB access using managed identity, and a Microsoft Foundry analysis adapter. It is not deployed and is not connected to the static browser prototype yet.
+
+See [the Azure implementation and deployment plan](docs/azure-deployment.md) and [API setup notes](api/README.md). Provisioning, tenant/app registrations, role assignments, budget approval, private staging, browser sign-in, integration tests and security review remain outstanding. Do not put credentials in this repository.
