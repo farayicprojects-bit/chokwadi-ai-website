@@ -1,0 +1,139 @@
+openapi: 3.1.0
+info:
+  title: Chokwadi VERIFY API
+  version: 0.1.0-draft
+  description: Draft contract for a future authenticated evidence-review service. No live API is deployed by this repository.
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder only; replace after hosting and security approval.
+security:
+  - bearerAuth: []
+paths:
+  /v1/claims:
+    post:
+      summary: Create a claim review case
+      operationId: createClaim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimInput'
+      responses:
+        '201':
+          description: Claim case created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+  /v1/claims/{claimId}/evidence:
+    post:
+      summary: Register user-supplied evidence or request controlled source ingestion
+      operationId: addEvidence
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceInput'
+      responses:
+        '202':
+          description: Evidence accepted for processing; acceptance is not authentication
+        '400':
+          description: Invalid evidence input
+        '401':
+          description: Authentication required
+        '403':
+          description: Not authorised for this claim
+  /v1/claims/{claimId}/analysis:
+    post:
+      summary: Request AI-assisted analysis of available evidence
+      operationId: requestAnalysis
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+      responses:
+        '202':
+          description: Analysis queued
+        '409':
+          description: Required evidence or review prerequisites are missing
+        '401':
+          description: Authentication required
+  /v1/claims/{claimId}/review:
+    post:
+      summary: Record a human review decision
+      operationId: recordHumanReview
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HumanReview'
+      responses:
+        '201':
+          description: Review event appended
+        '401':
+          description: Authentication required
+        '403':
+          description: Reviewer role or approval gate not satisfied
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ClaimInput:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1200 }
+        context: { type: string, maxLength: 160 }
+        claimant: { type: string, maxLength: 160 }
+        decisionQuestion: { type: string, maxLength: 300 }
+    Claim:
+      allOf:
+        - $ref: '#/components/schemas/ClaimInput'
+        - type: object
+          required: [id, status, createdAt]
+          properties:
+            id: { type: string }
+            status: { type: string, enum: [draft, evidence_pending, review_required, reviewed] }
+            createdAt: { type: string, format: date-time }
+    EvidenceInput:
+      type: object
+      additionalProperties: false
+      properties:
+        url: { type: string, format: uri, maxLength: 2000 }
+        title: { type: string, maxLength: 220 }
+        excerpt: { type: string, maxLength: 3000 }
+        publicationDate: { type: string, format: date }
+        userRelationship: { type: string, enum: [supports, conflicts, context, unclear] }
+        requestRetrieval: { type: boolean, default: false }
+    HumanReview:
+      type: object
+      additionalProperties: false
+      required: [status, rationale]
+      properties:
+        status:
+          type: string
+          enum: [supportive_further_review, conflicting_or_mixed, insufficient, human_supported, human_unsupported]
+        rationale: { type: string, minLength: 1, maxLength: 5000 }
+        checklist: { type: array, items: { type: string }, maxItems: 30 }
+        requiresSecondApproval: { type: boolean, default: false }
