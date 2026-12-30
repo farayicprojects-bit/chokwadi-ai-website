@@ -29,3 +29,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser workflow tests
         run: npm test
+      - name: Install Azure API dependencies
+        run: npm install --prefix api
+      - name: Run Azure API unit tests
+        run: npm test --prefix api
+      - name: Check backend JavaScript syntax
+        run: |
+          node --check api/src/functions/index.js
+          node --check api/src/lib/auth.js
+          node --check api/src/lib/cosmos.js
+          node --check api/src/lib/foundry.js
+          node --check api/src/lib/validation.js
