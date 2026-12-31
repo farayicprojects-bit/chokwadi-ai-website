@@ -5,7 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111f">
-  <meta name="description" content="Chokwadi AI is building evidence intelligence and AI trust infrastructure. Evidence Before Action.">
+  <meta name="description" content="Chokwadi AI is developing evidence intelligence and AI trust infrastructure. Explore Chokwadi VERIFY, an early-stage agentic trust gateway concept. Evidence Before Action.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chokwadi AI | Evidence Before Action">
+  <meta property="og:description" content="Building evidence intelligence and AI trust infrastructure with an African perspective and a global ambition.">
+  <meta property="og:url" content="https://farayicprojects-bit.github.io/chokwadi-ai-website/">
   <title>Chokwadi AI | Evidence Before Action</title>
   <link rel="icon" type="image/png" href="chokwadi-ai-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -377,11 +382,11 @@
       <a href="#contact">Contact</a>
     </nav>
     <a class="nav-cta" href="#contact">Connect with us</a>
-    <button class="menu-button" id="menuButton" aria-label="Open navigation menu" aria-expanded="false">Menu</button>
+    <button class="menu-button" id="menuButton" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">Menu</button>
   </div>
 </header>
 
-<main>
+<main id="main-content">
   <section class="hero" id="home">
     <div class="container hero-grid">
       <div class="hero-copy">
@@ -619,13 +624,13 @@
       <div>
         <h3>Connect</h3>
         <div class="footer-links">
-          <a href="mailto:farayilaw43@gmail.com">Email</a>
+          <a href="mailto:farayilaw43@gmail.com">farayilaw43@gmail.com</a>\n          <a href="privacy.html">Privacy notice</a>\n          <a href="terms.html">Website terms</a>
           <a href="https://www.linkedin.com/in/farayi-l-temera-8154a080/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
     </div>
     <div class="copyright">
-      © 2026 Chokwadi AI. All rights reserved. · Product concepts and capabilities are under development.
+      © 2026–2027 Chokwadi AI. All rights reserved. · Product concepts and capabilities are under development.
     </div>
   </div>
 </footer>
@@ -646,7 +651,7 @@
     });
   });
 
-  document.getElementById("reviewButton").addEventListener("click", () => {
+  const claimInput = document.getElementById("claimInput");\n  const runEvidenceReview = () => {
     const input = document.getElementById("claimInput");
     const claim = input.value.trim();
 
